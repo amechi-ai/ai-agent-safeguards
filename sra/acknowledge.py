@@ -245,8 +245,9 @@ def process(api, live, expected_actor):
     items, incomplete = list_bounded(api)
     visited = set()
     writes = 0
-    readable = 0     # advisories whose single-advisory read succeeded
-    quarantined = 0  # advisories skipped because their single-advisory read returned 404/410
+    readable = 0       # advisories whose single-advisory read succeeded
+    quarantined = 0    # advisories skipped because their single-advisory read returned 404/410
+    comment_reads = 0  # comment lists actually read (proves the comments endpoint in a dry run)
     for item in items:
         if not eligible(item):
             continue
@@ -263,6 +264,7 @@ def process(api, live, expected_actor):
                 continue
             step = "comments"
             comments = api.request("GET", path + "/comments?per_page=100")
+            comment_reads += 1
             if already_acknowledged(comments, actor):
                 continue
             if not live:
@@ -297,6 +299,7 @@ def process(api, live, expected_actor):
         raise Refusal("no advisory readable")
     if incomplete:
         raise NeedsReview("some advisories need owner review")
+    return comment_reads
 
 def poll(env, api_factory=API, out=None, err=None, dry_run=False):
     out = out or sys.stdout
@@ -308,7 +311,13 @@ def poll(env, api_factory=API, out=None, err=None, dry_run=False):
         if not login or ident <= 0:
             raise Refusal("expected actor missing")
         api = api_factory(env.get("SRA_TOKEN"), env["SRA_TARGET"], read_only=dry_run)
-        process(api, live=not dry_run, expected_actor=(login, ident))
+        comment_reads = process(api, live=not dry_run, expected_actor=(login, ident))
+        if dry_run and not comment_reads:
+            # A dry run that read no comment list has not shown that the comments
+            # endpoint works, so it cannot count as a clean pass. Live mode is unchanged.
+            print("SRA dry run completed, but no report's comments were read; "
+                  "owner review required. No messages sent.", file=err)
+            return 2
         print("SRA cycle completed." + suffix, file=out)
         return 0
     except NeedsReview:
@@ -739,6 +748,20 @@ class Tests(unittest.TestCase):
         self.assertEqual((code, log.strip()),
                          (2, "SRA cycle completed; some advisories need owner review. Dry run: no messages sent."))
         self.assertEqual(server.writes, [])
+    # Second AI-assisted review P3: a dry run must prove that a comment list was read
+    def test_dry_run_without_comment_read_needs_review(self):
+        missing_field = {k: v for k, v in fixture(A).items() if k != "withdrawn_at"}
+        for advisories in ([], [missing_field], [dict(fixture(A), state="published")]):
+            server = FakeServer(advisories)
+            code, log = self.run_poll(self.env(), server, dry_run=True)
+            self.assertEqual((code, log.strip()),
+                             (2, "SRA dry run completed, but no report's comments were read; "
+                                 "owner review required. No messages sent."))
+            self.assertFalse(any(p.endswith("/comments?per_page=100") for _, p in server.requests))
+            self.assertEqual(server.writes, [])
+    def test_live_with_nothing_to_do_is_unchanged(self):
+        code, log = self.run_poll(self.env(), FakeServer([]))
+        self.assertEqual((code, log.strip()), (0, "SRA cycle completed."))
     def test_dry_run_failure_is_failure(self):
         server = FakeServer([fixture(A)], errors={("GET", REPO + "/" + A + "/comments?per_page=100"): 404})
         code, log = self.run_poll(self.env(), server, dry_run=True)
