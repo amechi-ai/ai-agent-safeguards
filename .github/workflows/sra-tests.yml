@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [security/sra-acknowledgement]
+    branches: [main]
 permissions:
   contents: read
 jobs:
