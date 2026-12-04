@@ -5,6 +5,12 @@ on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'live posts the fixed reply; dry-run reads only and sends nothing'
+        type: choice
+        options: [live, dry-run]
+        default: live
 permissions:
   contents: read
 concurrency:
@@ -29,11 +35,17 @@ jobs:
           SRA_ACTOR_ID: ${{ vars.SRA_ACTOR_ID }}
           SRA_TARGET: amechi-ai/ai-agent-safeguards
           SRA_ENABLED: 'yes'
+          SRA_MODE: ${{ inputs.mode }}
+        # Scheduled runs have no inputs and run live.
         # Exit 2 = completed, some advisories need owner review: shown as a warning.
         # Exit 1 = failed or refused: the run fails.
         run: |
           set +e
-          python3 -I sra/acknowledge.py --poll
+          if [ "$SRA_MODE" = "dry-run" ]; then
+            python3 -I sra/acknowledge.py --poll --dry-run
+          else
+            python3 -I sra/acknowledge.py --poll
+          fi
           rc=$?
           if [ "$rc" -eq 2 ]; then
             echo "::warning::SRA completed; some advisories need owner review."

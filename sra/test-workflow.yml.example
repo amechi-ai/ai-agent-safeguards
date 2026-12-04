@@ -1,9 +1,16 @@
 # TEMPLATE ONLY. Do not install in the public repository.
 # Install in the PRIVATE runtime repository for the controlled integration test only.
 # Acts only on the disposable public test repository; manual dispatch, no schedule.
+# Defaults to a read-only dry run; choose "live" only for the posting phases.
 name: SRA integration test (disposable target)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run reads only and sends nothing; live posts the fixed reply'
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
 permissions:
   contents: read
 concurrency:
@@ -28,11 +35,16 @@ jobs:
           SRA_ACTOR_ID: ${{ vars.SRA_TEST_ACTOR_ID }}
           SRA_TARGET: amechi-ai/ai-agent-safeguards-sra-test
           SRA_ENABLED: 'yes'
+          SRA_MODE: ${{ inputs.mode }}
         # Exit 2 = completed, some advisories need owner review: shown as a warning.
         # Exit 1 = failed or refused: the run fails.
         run: |
           set +e
-          python3 -I sra/acknowledge.py --poll
+          if [ "$SRA_MODE" = "live" ]; then
+            python3 -I sra/acknowledge.py --poll
+          else
+            python3 -I sra/acknowledge.py --poll --dry-run
+          fi
           rc=$?
           if [ "$rc" -eq 2 ]; then
             echo "::warning::SRA completed; some advisories need owner review."

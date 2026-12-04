@@ -31,9 +31,11 @@ CURSOR = re.compile(r"[A-Za-z0-9_+/=\-]{1,2048}", re.ASCII)
 LIMIT = 100
 MAX_WRITES = 10
 MAX_PAGES = 5
-# Per-advisory HTTP errors that quarantine only that advisory. Any other HTTP error
-# (401, 403, 429, 5xx and the rest) stops the whole cycle.
-QUARANTINE_STATUSES = frozenset({404, 410, 422})
+# HTTP errors that quarantine only one advisory, and only when they come from reading
+# that single advisory (it has gone). Any HTTP error from the comment list or the POST,
+# and any other HTTP error anywhere (401, 403, 422, 429, 5xx and the rest), points to a
+# credential, contract or service problem and stops the whole cycle.
+QUARANTINE_STATUSES = frozenset({404, 410})
 # Comment visibility values that the reporter can see. Left empty until the preview
 # comments API contract is confirmed (see sra/README.md). While empty, an earlier
 # acknowledgement carrying any visibility indicator is not treated as delivered: the
@@ -81,11 +83,13 @@ def is_page_path(repo, path):
     return after is None or (len(after) == 1 and CURSOR.fullmatch(after[0]) is not None)
 
 class API:
-    def __init__(self, token, target, opener=None):
+    def __init__(self, token, target, opener=None, read_only=False):
         if not token:
             raise Refusal("credential missing")
         self.token = token
         self.repo = advisories_path(target)
+        # Read-only (dry-run) mode: the request guard refuses every POST.
+        self.read_only = read_only
         self.opener = opener or urllib.request.build_opener(
             urllib.request.ProxyHandler({}), NoRedirect())
 
@@ -99,7 +103,8 @@ class API:
                     or re.fullmatch(r + "/" + ID_PATTERN, path) is not None
                     or re.fullmatch(r + "/" + ID_PATTERN + r"/comments\?per_page=100", path) is not None)
         if method == "POST":
-            return (re.fullmatch(r + "/" + ID_PATTERN + "/comments", path) is not None
+            return (not self.read_only
+                    and re.fullmatch(r + "/" + ID_PATTERN + "/comments", path) is not None
                     and data == {"body": ACK})
         return False
 
@@ -157,12 +162,15 @@ def list_bounded(api):
     cursor = None
     seen = set()
     incomplete = False
-    for _ in range(MAX_PAGES):
+    for number in range(MAX_PAGES):
         try:
             page, following = api.list_page(cursor)
             if not isinstance(page, list) or len(page) > LIMIT:
                 raise Incomplete("invalid advisory page")
         except Incomplete:
+            if number == 0:
+                # Nothing could be read at all: a failure, not a review item.
+                raise Refusal("advisory list unreadable") from None
             incomplete = True
             break
         items.extend(page)
@@ -237,6 +245,8 @@ def process(api, live, expected_actor):
     items, incomplete = list_bounded(api)
     visited = set()
     writes = 0
+    readable = 0     # advisories whose single-advisory read succeeded
+    quarantined = 0  # advisories skipped because their single-advisory read returned 404/410
     for item in items:
         if not eligible(item):
             continue
@@ -244,22 +254,30 @@ def process(api, live, expected_actor):
         if ident in visited:
             continue
         visited.add(ident)
-        if live and writes >= MAX_WRITES:
-            raise Refusal("write limit; owner review required")
         path = repo + "/" + ident
+        step = "advisory"
         try:
             current = api.request("GET", path)
+            readable += 1
             if not eligible(current) or current["ghsa_id"] != ident:
                 continue
+            step = "comments"
             comments = api.request("GET", path + "/comments?per_page=100")
             if already_acknowledged(comments, actor):
                 continue
             if not live:
                 continue
+            if writes >= MAX_WRITES:
+                # Write cap reached: post nothing more this cycle. Remaining reports
+                # are picked up by later cycles; the owner is alerted through review.
+                incomplete = True
+                break
             # Recheck immediately before POST; API does not provide atomic state precondition.
+            step = "advisory"
             current = api.request("GET", path)
             if not eligible(current) or current["ghsa_id"] != ident:
                 continue
+            step = "post"
             api.request("POST", path + "/comments", {"body": ACK})
             writes += 1
         except Incomplete:
@@ -269,28 +287,33 @@ def process(api, live, expected_actor):
         except urllib.error.HTTPError as error:
             code = error.code
             error.close()
-            if code in QUARANTINE_STATUSES:
+            if step == "advisory" and code in QUARANTINE_STATUSES:
+                quarantined += 1
                 incomplete = True
                 continue
             raise Refusal("API error; cycle stopped") from None
+    if quarantined and not readable:
+        # Every advisory read failed: an endpoint problem, not a review item.
+        raise Refusal("no advisory readable")
     if incomplete:
         raise NeedsReview("some advisories need owner review")
 
-def poll(env, api_factory=API, out=None, err=None):
+def poll(env, api_factory=API, out=None, err=None, dry_run=False):
     out = out or sys.stdout
     err = err or sys.stderr
+    suffix = " Dry run: no messages sent." if dry_run else ""
     try:
         login = env["SRA_ACTOR_LOGIN"].lower()
         ident = int(env["SRA_ACTOR_ID"])
         if not login or ident <= 0:
             raise Refusal("expected actor missing")
-        process(api_factory(env.get("SRA_TOKEN"), env["SRA_TARGET"]), live=True,
-                expected_actor=(login, ident))
-        print("SRA cycle completed.", file=out)
+        api = api_factory(env.get("SRA_TOKEN"), env["SRA_TARGET"], read_only=dry_run)
+        process(api, live=not dry_run, expected_actor=(login, ident))
+        print("SRA cycle completed." + suffix, file=out)
         return 0
     except NeedsReview:
         # No IDs, counts or report contents in logs.
-        print("SRA cycle completed; some advisories need owner review.", file=err)
+        print("SRA cycle completed; some advisories need owner review." + suffix, file=err)
         return 2
     except Exception:
         # No traceback, IDs, response bodies, report contents or counts in logs.
@@ -551,12 +574,67 @@ class Tests(unittest.TestCase):
         with self.assertRaises(NeedsReview):
             self.run_process(real_api(server))
         self.assertEqual(server.writes, [B])
-    def test_persistent_422_on_post_is_isolated_across_cycles(self):
-        server = FakeServer([fixture(A), fixture(B)], errors={("POST", REPO + "/" + A + "/comments"): 422})
-        for _ in range(3):
-            with self.assertRaises(NeedsReview):
-                self.run_process(real_api(server))
+    def test_gone_on_recheck_is_isolated(self):
+        class Gone(FakeServer):
+            reads = 0
+            def open(self, req, timeout=None):
+                if req.get_method() == "GET" and req.full_url == BASE + REPO + "/" + A:
+                    self.reads += 1
+                    if self.reads == 2:
+                        raise urllib.error.HTTPError(req.full_url, 410, "synthetic", {}, io.BytesIO(b""))
+                return super().open(req, timeout)
+        server = Gone([fixture(A), fixture(B)])
+        with self.assertRaises(NeedsReview):
+            self.run_process(real_api(server))
         self.assertEqual(server.writes, [B])
+
+    # Re-review N1: contract or endpoint failures are failures, not review items
+    def assert_stops(self, server):
+        with self.assertRaises(Refusal) as caught:
+            self.run_process(real_api(server))
+        self.assertNotIsInstance(caught.exception, NeedsReview)
+    def test_comment_list_errors_stop_cycle(self):
+        for code in (404, 410, 422):
+            server = FakeServer([fixture(A), fixture(B)],
+                                errors={("GET", REPO + "/" + A + "/comments?per_page=100"): code})
+            self.assert_stops(server)
+            self.assertEqual(server.writes, [])
+    def test_post_errors_stop_cycle(self):
+        for code in (404, 410, 422):
+            server = FakeServer([fixture(A), fixture(B)], errors={("POST", REPO + "/" + A + "/comments"): code})
+            for _ in range(2):
+                self.assert_stops(server)
+            self.assertEqual(server.writes, [])
+    def test_every_comment_list_missing_stops_cycle(self):
+        errors = {("GET", REPO + "/" + g + "/comments?per_page=100"): 404 for g in (A, B)}
+        server = FakeServer([fixture(A), fixture(B)], errors=errors)
+        self.assert_stops(server)
+        self.assertEqual(server.writes, [])
+    def test_no_advisory_readable_stops_cycle(self):
+        errors = {("GET", REPO + "/" + g): 404 for g in (A, B)}
+        server = FakeServer([fixture(A), fixture(B)], errors=errors)
+        self.assert_stops(server)
+        self.assertEqual(server.writes, [])
+    def test_unusable_first_page_stops_cycle(self):
+        class NotAList(FakeServer):
+            def open(self, req, timeout=None):
+                if req.full_url.startswith(BASE + REPO + "?"):
+                    return FakeResponse(200, b'{"message": "synthetic"}')
+                return super().open(req, timeout)
+        for server in (FakeServer([fixture(A)], oversized=True), NotAList([fixture(A)])):
+            self.assert_stops(server)
+            self.assertEqual(server.writes, [])
+    def test_unusable_later_page_needs_review(self):
+        second = fixture("GHSA-1111-2222-3333")
+        class LaterPageFails(Fake):
+            def list_page(self, cursor=None):
+                if cursor is None:
+                    return [self.item], "page2"
+                raise Incomplete("invalid advisory page")
+        f = LaterPageFails()
+        with self.assertRaises(NeedsReview):
+            self.run_process(f)
+        self.assertEqual(len(f.writes), 1)
     def test_403_stops_cycle(self):
         server = FakeServer([fixture(A), fixture(B)],
                             errors={("GET", REPO + "/" + A + "/comments?per_page=100"): 403})
@@ -592,19 +670,22 @@ class Tests(unittest.TestCase):
                 self.run_process(real_api(server))
             self.assertEqual(server.writes, [B])
 
-    # Remaining request-path behaviour
-    def test_write_cap(self):
+    # Re-review N3: write cap applies only when a reply is actually due; owner decision:
+    # reaching it means "needs owner review", and later cycles continue.
+    def test_write_cap_needs_review_and_resumes(self):
         ids = ["GHSA-%04d-0000-0000" % n for n in range(MAX_WRITES + 2)]
         server = FakeServer([fixture(i) for i in ids])
-        with self.assertRaises(Refusal) as caught:
-            self.run_process(real_api(server))
-        self.assertNotIsInstance(caught.exception, NeedsReview)
-        self.assertEqual(len(server.writes), MAX_WRITES)
-    def test_oversized_page_refused(self):
-        server = FakeServer([fixture(A)], oversized=True)
         with self.assertRaises(NeedsReview):
             self.run_process(real_api(server))
-        self.assertEqual(server.writes, [])
+        self.assertEqual(server.writes, ids[:MAX_WRITES])
+        self.run_process(real_api(server))
+        self.assertEqual(server.writes, ids)
+    def test_write_cap_ignores_already_acknowledged(self):
+        ids = ["GHSA-%04d-0000-0000" % n for n in range(MAX_WRITES + 2)]
+        done = {ids[0]: [actor_comment()], ids[-1]: [actor_comment()]}
+        server = FakeServer([fixture(i) for i in ids], comments=done)
+        self.run_process(real_api(server))
+        self.assertEqual(server.writes, ids[1:-1])
     def test_comment_pagination_held_for_review(self):
         server = FakeServer([fixture(A)], comment_link='<https://api.github.com/x>; rel="next"')
         with self.assertRaises(NeedsReview):
@@ -612,10 +693,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(server.writes, [])
 
     # Finding 6 and logging: distinct outcomes, generic messages only
-    def run_poll(self, env, server):
+    def run_poll(self, env, server, dry_run=False):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            code = poll(env, lambda token, target: API(token, target, opener=server), out, err)
+            code = poll(env, lambda token, target, read_only: API(token, target, opener=server,
+                                                                  read_only=read_only),
+                        out, err, dry_run=dry_run)
         return code, out.getvalue() + err.getvalue()
     def env(self, **overrides):
         return dict({"SRA_ACTOR_LOGIN": TEST_ACTOR[0], "SRA_ACTOR_ID": str(TEST_ACTOR[1]),
@@ -625,15 +708,41 @@ class Tests(unittest.TestCase):
         code, log = self.run_poll(self.env(), FakeServer([fixture(A)]))
         self.assertEqual((code, log.strip()), (0, "SRA cycle completed."))
         logs.append(log)
-        code, log = self.run_poll(self.env(), FakeServer([fixture(A)], errors={("GET", REPO + "/" + A): 404}))
+        code, log = self.run_poll(self.env(), FakeServer([fixture(A), fixture(B)],
+                                                         errors={("GET", REPO + "/" + A): 404}))
         self.assertEqual((code, log.strip()), (2, "SRA cycle completed; some advisories need owner review."))
         logs.append(log)
-        code, log = self.run_poll(self.env(), FakeServer([fixture(A)], errors={("GET", "/user"): 500}))
-        self.assertEqual((code, log.strip()), (1, "SRA cycle failed or refused; owner review required."))
-        logs.append(log)
+        for errors in ({("GET", "/user"): 500},
+                       {("GET", REPO + "/" + A + "/comments?per_page=100"): 404},
+                       {("POST", REPO + "/" + A + "/comments"): 422}):
+            code, log = self.run_poll(self.env(), FakeServer([fixture(A)], errors=errors))
+            self.assertEqual((code, log.strip()), (1, "SRA cycle failed or refused; owner review required."))
+            logs.append(log)
         for text in logs:
             self.assertNotIn("synthetic secret", text)
             self.assertNotIn("GHSA", text)
+
+    # Re-review N5: read-only dry run
+    def test_dry_run_guard_refuses_post(self):
+        api = API("synthetic", TEST_TARGET, read_only=True)
+        with self.assertRaises(Refusal):
+            api.request("POST", api.repo + "/" + A + "/comments", {"body": ACK})
+    def test_poll_dry_run_reads_but_never_posts(self):
+        server = FakeServer([fixture(A), fixture(B)], comments={A: [actor_comment()]})
+        code, log = self.run_poll(self.env(), server, dry_run=True)
+        self.assertEqual((code, log.strip()), (0, "SRA cycle completed. Dry run: no messages sent."))
+        self.assertEqual(server.writes, [])
+        self.assertNotIn("POST", [m for m, _ in server.requests])
+        self.assertIn(("GET", REPO + "/" + B + "/comments?per_page=100"), server.requests)
+        server = FakeServer([fixture(A)], comments={A: [actor_comment(visibility="public")]})
+        code, log = self.run_poll(self.env(), server, dry_run=True)
+        self.assertEqual((code, log.strip()),
+                         (2, "SRA cycle completed; some advisories need owner review. Dry run: no messages sent."))
+        self.assertEqual(server.writes, [])
+    def test_dry_run_failure_is_failure(self):
+        server = FakeServer([fixture(A)], errors={("GET", REPO + "/" + A + "/comments?per_page=100"): 404})
+        code, log = self.run_poll(self.env(), server, dry_run=True)
+        self.assertEqual((code, log.strip()), (1, "SRA cycle failed or refused; owner review required."))
     def test_poll_refuses_bad_configuration(self):
         for env in (self.env(SRA_TARGET="someone/else"), self.env(SRA_ACTOR_ID="abc"),
                     self.env(SRA_ACTOR_ID="0"), {k: v for k, v in self.env().items() if k != "SRA_TARGET"}):
@@ -647,5 +756,8 @@ if __name__ == "__main__":
         unittest.main(argv=[sys.argv[0]])
     elif sys.argv[1:] == ["--poll"] and os.getenv("SRA_ENABLED") == "yes":
         sys.exit(poll(os.environ))
+    elif sys.argv[1:] == ["--poll", "--dry-run"] and os.getenv("SRA_ENABLED") == "yes":
+        # Read-only: reads advisories and comments; the request guard refuses every POST.
+        sys.exit(poll(os.environ, dry_run=True))
     else:
         print("SRA disabled. No network access or messages.")
