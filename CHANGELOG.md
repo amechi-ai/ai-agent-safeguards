@@ -4,7 +4,7 @@
 
 - Original v0.4 review pack, independent AI reviewer report and recovered eleven-test reference model preserved.
 - Added accessible standalone behavioural protocol, governance, validation status, contribution and security policies, citation metadata and proposed reference-model CI.
-- Licensing is conditional on verification of rights; no blanket licence is granted.
+- No licence selected; licensing is under consideration and no rights are granted.
 - No implementation or production assurance claimed. No code changes to the reference model.
 
 ## Evidence history
