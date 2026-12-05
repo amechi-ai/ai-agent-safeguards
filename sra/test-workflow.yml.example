@@ -1,0 +1,53 @@
+# TEMPLATE ONLY. Do not install in the public repository.
+# Install in the PRIVATE runtime repository for the controlled integration test only.
+# Acts only on the disposable public test repository; manual dispatch, no schedule.
+# Defaults to a read-only dry run; choose "live" only for the posting phases.
+name: SRA integration test (disposable target)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run reads only and sends nothing; live posts the fixed reply'
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+permissions:
+  contents: read
+concurrency:
+  group: sra-test-single-runner
+  cancel-in-progress: false
+jobs:
+  acknowledge-test:
+    if: github.ref == 'refs/heads/main' && vars.SRA_TEST_ENABLED == 'yes'
+    runs-on: ubuntu-24.04
+    environment: sra-test
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+          submodules: false
+      - run: python3 -I sra/acknowledge.py --self-test
+      - name: Acknowledge on the disposable target
+        env:
+          SRA_TOKEN: ${{ secrets.SRA_TEST_TOKEN }}
+          SRA_ACTOR_LOGIN: ${{ vars.SRA_TEST_ACTOR_LOGIN }}
+          SRA_ACTOR_ID: ${{ vars.SRA_TEST_ACTOR_ID }}
+          SRA_TARGET: amechi-ai/ai-agent-safeguards-sra-test
+          SRA_ENABLED: 'yes'
+          SRA_MODE: ${{ inputs.mode }}
+        # Exit 2 = completed, some advisories need owner review: shown as a warning.
+        # Exit 1 = failed or refused: the run fails.
+        run: |
+          set +e
+          if [ "$SRA_MODE" = "live" ]; then
+            python3 -I sra/acknowledge.py --poll
+          else
+            python3 -I sra/acknowledge.py --poll --dry-run
+          fi
+          rc=$?
+          if [ "$rc" -eq 2 ]; then
+            echo "::warning::SRA completed; some advisories need owner review."
+            exit 0
+          fi
+          exit "$rc"
