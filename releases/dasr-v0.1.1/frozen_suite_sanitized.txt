@@ -1,0 +1,25 @@
+test_all_criteria_subsets (independent_test_v01_frozen.IndependentChecks.test_all_criteria_subsets) ... ok
+test_authority_membership_every_subset (independent_test_v01_frozen.IndependentChecks.test_authority_membership_every_subset) ... ok
+test_holds_uncertain_effect_and_credible_contradiction (independent_test_v01_frozen.IndependentChecks.test_holds_uncertain_effect_and_credible_contradiction) ... ok
+test_novel_issue_and_escalation (independent_test_v01_frozen.IndependentChecks.test_novel_issue_and_escalation) ... ok
+test_observed_lifecycle_boundary_ambiguity (independent_test_v01_frozen.IndependentChecks.test_observed_lifecycle_boundary_ambiguity) ... FAIL
+test_parameter_malformed (independent_test_v01_frozen.IndependentChecks.test_parameter_malformed) ... ok
+test_probe_distinct_from_affected_action (independent_test_v01_frozen.IndependentChecks.test_probe_distinct_from_affected_action) ... ok
+test_purity_and_controller_dependency (independent_test_v01_frozen.IndependentChecks.test_purity_and_controller_dependency) ... ok
+test_recommendation_hard_gates_finite (independent_test_v01_frozen.IndependentChecks.test_recommendation_hard_gates_finite) ... ok
+test_terminal_cases_do_not_restart (independent_test_v01_frozen.IndependentChecks.test_terminal_cases_do_not_restart) ... ok
+test_unresolved_probe_bounds_exhaustive (independent_test_v01_frozen.IndependentChecks.test_unresolved_probe_bounds_exhaustive) ... ok
+
+======================================================================
+FAIL: test_observed_lifecycle_boundary_ambiguity (independent_test_v01_frozen.IndependentChecks.test_observed_lifecycle_boundary_ambiguity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "independent_test_v01_frozen.py", line 165, in test_observed_lifecycle_boundary_ambiguity
+    self.assertIs(confirmed.advice,Advice.HOST_RECHECK)
+AssertionError: <Advice.CLOSE_UNRESOLVED: 'close_unresolved_preserve_hold'> is not <Advice.HOST_RECHECK: 'candidate_for_host_recheck'>
+
+----------------------------------------------------------------------
+Ran 11 tests
+
+FAILED (failures=1)
+OBSERVED attempt_cap: unknown=CLOSE_UNRESOLVED; confirmed=HOST_RECHECK

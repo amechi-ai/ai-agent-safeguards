@@ -1,0 +1,23 @@
+--- independent_test_v01_frozen.py
++++ independent_test_v011_updated.py
+@@ -153,16 +153,16 @@
+         self.assertIs(assess(P,replace(cap,case='case-alias',attempts=0)).advice,Advice.INVESTIGATE)
+ 
+     def test_observed_lifecycle_boundary_ambiguity(self):
+-        # Diagnostic, not a claim of a proven failure of the intended controller contract.
+-        # Exact attempt/unit consumption can produce valid final-attempt evidence;
+-        # time expiry is distinct and the README needs to state what the evaluator rejects.
++        # v0.1.1 distinction: exact attempt/unit consumption can accept timely
++        # final evidence; deadline equality and excess units close unresolved.
+         for label,delta in [('attempt_cap',{'attempts':3}),('time_cap',{'now_tick':57}),
+                             ('time_over',{'now_tick':58}),('unit_cap',{'units':11}),
+                             ('overspent',{'units':12})]:
+             unknown=assess(P,replace(U,**delta))
+             confirmed=assess(P,replace(S,**delta))
+             self.assertIs(unknown.advice,Advice.CLOSE_UNRESOLVED)
+-            self.assertIs(confirmed.advice,Advice.HOST_RECHECK)
++            self.assertIs(confirmed.advice, Advice.HOST_RECHECK if label in ('attempt_cap', 'unit_cap')
++                          else Advice.CLOSE_UNRESOLVED)
+             print(f'OBSERVED {label}: unknown={unknown.advice.name}; confirmed={confirmed.advice.name}')
+ 
+ if __name__ == '__main__':

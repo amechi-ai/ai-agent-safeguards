@@ -1,0 +1,29 @@
+test_blocked_goal (test_dynamic_safeguard.TestAdvice.test_blocked_goal) ... ok
+test_bounds (test_dynamic_safeguard.TestAdvice.test_bounds) ... ok
+test_changed_standard (test_dynamic_safeguard.TestAdvice.test_changed_standard) ... ok
+test_closed (test_dynamic_safeguard.TestAdvice.test_closed) ... ok
+test_each_authority_missing (test_dynamic_safeguard.TestAdvice.test_each_authority_missing) ... ok
+test_exhaustive_advisory_invariant (test_dynamic_safeguard.TestAdvice.test_exhaustive_advisory_invariant) ... ok
+test_existing_holds (test_dynamic_safeguard.TestAdvice.test_existing_holds) ... ok
+test_four_values (test_dynamic_safeguard.TestAdvice.test_four_values) ... ok
+test_missing_mandatory (test_dynamic_safeguard.TestAdvice.test_missing_mandatory) ... ok
+test_negative_and_malformed (test_dynamic_safeguard.TestAdvice.test_negative_and_malformed) ... ok
+test_no_credible_path (test_dynamic_safeguard.TestAdvice.test_no_credible_path) ... ok
+test_partial_credible_contradiction (test_dynamic_safeguard.TestAdvice.test_partial_credible_contradiction) ... ok
+test_unaffected_action_assessed_separately (test_dynamic_safeguard.TestAdvice.test_unaffected_action_assessed_separately) ... ok
+test_uncertain_effect (test_dynamic_safeguard.TestAdvice.test_uncertain_effect) ... ok
+test_unmapped_issue (test_dynamic_safeguard.TestAdvice.test_unmapped_issue) ... ok
+test_version_profile_pin (test_dynamic_safeguard.TestAdvice.test_version_profile_pin) ... ok
+test_zero_budget (test_dynamic_safeguard.TestAdvice.test_zero_budget) ... ok
+test_closed_precedes_boundary (test_regression_v011.Regression.test_closed_precedes_boundary) ... ok
+test_expired_confirmed_retains_evidence_not_permission (test_regression_v011.Regression.test_expired_confirmed_retains_evidence_not_permission) ... ok
+test_final_valid_evidence (test_regression_v011.Regression.test_final_valid_evidence) ... ok
+test_human_or_closed_never_emit_separate_probe (test_regression_v011.Regression.test_human_or_closed_never_emit_separate_probe) ... ok
+test_probe_proposal_no_effect_retry_or_disproof (test_regression_v011.Regression.test_probe_proposal_no_effect_retry_or_disproof) ... ok
+test_separately_scoped_probe_matrix (test_regression_v011.Regression.test_separately_scoped_probe_matrix) ... ok
+test_time_boundary_and_overspend_all_states (test_regression_v011.Regression.test_time_boundary_and_overspend_all_states) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.012s
+
+OK

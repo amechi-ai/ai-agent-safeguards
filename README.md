@@ -6,6 +6,10 @@ The project owner has authorised publication of the [qualified v0.3.1 research r
 
 Independent AI-assisted execution matched 37/37 synthetic scenario probes (1,680 assertions); of 52 additional independently devised probes, 45 matched and seven differences are disclosed. Full-service evaluation was not run. This is a qualified research release, not operational approval or security certification. The release directory retains the exact reviewed preparation package, including its historical pre-publication labels; this notice records the subsequent publication approval. The original licensing position is unchanged.
 
+## Dynamic Agent Safeguard Reasoning — DASR v0.1.1 (28 December 2026)
+
+The owner-approved [standalone DASR research release](releases/dasr-v0.1.1/PUBLICATION_FREEZE.md) applies the logical and mathematical standard to novel or unresolved issues without autonomously changing governing safeguards. Both targeted findings passed local non-author AI verification; 44 current test methods passed. See the [frozen package](releases/dasr-v0.1.1/Dynamic_Agent_Safeguard_Reasoning_v0.1.1.zip), [source credits](releases/dasr-v0.1.1/README.md#acknowledgements-and-traceability), and [independent review and limitations](releases/dasr-v0.1.1/INDEPENDENT_REVIEW_v011.md). This is an advisory research prototype, not a deployed controller, security audit, formal proof or operational certification. The existing framework and licensing position remain unchanged.
+
 The material below documents the earlier v0.4-era research and its historical evidence status; those earlier results are preserved, not retroactively upgraded.
 
 **Agent Authority and Collaboration Safeguards: a behavioural protocol, technical safeguard requirements and a Python reference model for governing AI agents.**
