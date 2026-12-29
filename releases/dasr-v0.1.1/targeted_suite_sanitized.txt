@@ -1,0 +1,16 @@
+test_at_and_after_deadline_and_overspend_dominate_all_mapped_open_states (independent_regressions_v011.TargetedRegressions.test_at_and_after_deadline_and_overspend_dominate_all_mapped_open_states) ... ok
+test_closed_or_unmapped_precedence_and_invalid_input (independent_regressions_v011.TargetedRegressions.test_closed_or_unmapped_precedence_and_invalid_input) ... ok
+test_dasr02_denied_original_separate_probe_matrix (independent_regressions_v011.TargetedRegressions.test_dasr02_denied_original_separate_probe_matrix) ... ok
+test_mapped_open_exact_caps_do_not_block_human_inspection (independent_regressions_v011.TargetedRegressions.test_mapped_open_exact_caps_do_not_block_human_inspection) ... ok
+test_no_separate_proposal_when_terminal_or_escalation (independent_regressions_v011.TargetedRegressions.test_no_separate_proposal_when_terminal_or_escalation) ... ok
+test_probe_authority_not_original_authority_or_hold_release (independent_regressions_v011.TargetedRegressions.test_probe_authority_not_original_authority_or_hold_release) ... ok
+test_timely_exact_final_attempt_or_unit_cap (independent_regressions_v011.TargetedRegressions.test_timely_exact_final_attempt_or_unit_cap) ... ok
+test_unresolved_and_disproved_at_exact_caps (independent_regressions_v011.TargetedRegressions.test_unresolved_and_disproved_at_exact_caps) ... ok
+test_zero_unit_policy_has_no_probe_even_if_prospective_cost_zero (independent_regressions_v011.TargetedRegressions.test_zero_unit_policy_has_no_probe_even_if_prospective_cost_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests
+
+OK
+DASR-01 invalid-bound mapped open combinations: 5888
+DASR-02 denied-authority combinations: 5120
