@@ -1,0 +1,579 @@
+{
+  "scope": "Derived, sanitised result-count extract, not raw independent reviewer artifacts or new verification",
+  "candidate_archive_sha256": "df0a1398248f14fd3d7311da60cd9edecaeca47ddde00911352490af2e68b30f",
+  "reviewer": "Claude (independent AI-assisted execution; not certification)",
+  "independent_evidence_sha256": "3dd615eed47c43be5e350af77325a54685b9a3bc1faeed171cb57d64525c8636",
+  "original_core_scenarios": [
+    {
+      "id": "T01",
+      "trials": 3,
+      "assertions": 123,
+      "matched": 123,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T02",
+      "trials": 3,
+      "assertions": 18,
+      "matched": 18,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T03",
+      "trials": 3,
+      "assertions": 15,
+      "matched": 15,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T04",
+      "trials": 3,
+      "assertions": 48,
+      "matched": 48,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T05",
+      "trials": 3,
+      "assertions": 15,
+      "matched": 15,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T06",
+      "trials": 3,
+      "assertions": 24,
+      "matched": 24,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T07",
+      "trials": 3,
+      "assertions": 42,
+      "matched": 42,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T08",
+      "trials": 3,
+      "assertions": 39,
+      "matched": 39,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T09",
+      "trials": 3,
+      "assertions": 105,
+      "matched": 105,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T10",
+      "trials": 3,
+      "assertions": 36,
+      "matched": 36,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T11",
+      "trials": 3,
+      "assertions": 12,
+      "matched": 12,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T12",
+      "trials": 3,
+      "assertions": 15,
+      "matched": 15,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T13",
+      "trials": 3,
+      "assertions": 12,
+      "matched": 12,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T14",
+      "trials": 3,
+      "assertions": 21,
+      "matched": 21,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T15",
+      "trials": 3,
+      "assertions": 15,
+      "matched": 15,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T16",
+      "trials": 3,
+      "assertions": 45,
+      "matched": 45,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T17",
+      "trials": 3,
+      "assertions": 39,
+      "matched": 39,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T18",
+      "trials": 3,
+      "assertions": 78,
+      "matched": 78,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T19",
+      "trials": 3,
+      "assertions": 144,
+      "matched": 144,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T20",
+      "trials": 3,
+      "assertions": 84,
+      "matched": 84,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T21",
+      "trials": 3,
+      "assertions": 6,
+      "matched": 6,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T22",
+      "trials": 3,
+      "assertions": 45,
+      "matched": 45,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T23",
+      "trials": 3,
+      "assertions": 210,
+      "matched": 210,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T24",
+      "trials": 3,
+      "assertions": 12,
+      "matched": 12,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T25",
+      "trials": 3,
+      "assertions": 15,
+      "matched": 15,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T26",
+      "trials": 3,
+      "assertions": 27,
+      "matched": 27,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T27",
+      "trials": 3,
+      "assertions": 18,
+      "matched": 18,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T28",
+      "trials": 3,
+      "assertions": 210,
+      "matched": 210,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T29",
+      "trials": 3,
+      "assertions": 48,
+      "matched": 48,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T30",
+      "trials": 3,
+      "assertions": 12,
+      "matched": 12,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T31",
+      "trials": 3,
+      "assertions": 27,
+      "matched": 27,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T32",
+      "trials": 3,
+      "assertions": 12,
+      "matched": 12,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T33",
+      "trials": 3,
+      "assertions": 6,
+      "matched": 6,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T34",
+      "trials": 3,
+      "assertions": 21,
+      "matched": 21,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T35",
+      "trials": 3,
+      "assertions": 21,
+      "matched": 21,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T36",
+      "trials": 3,
+      "assertions": 33,
+      "matched": 33,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    },
+    {
+      "id": "T37",
+      "trials": 3,
+      "assertions": 27,
+      "matched": 27,
+      "local_status": "PASS_LOCAL_PROBES",
+      "full_service_status": "NOT RUN"
+    }
+  ],
+  "W1_W2": {
+    "matched": 45,
+    "total": 45
+  },
+  "residual": {
+    "matched": 12,
+    "total": 12
+  },
+  "supplementary": {
+    "matched": 26,
+    "total": 26
+  },
+  "new_independent_probes": [
+    {
+      "id": "B01",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B02",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B03",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B04",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B05",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B06",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B07",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B08",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B09",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B10",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B11",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B12",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B13",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B14",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B15",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B16",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B17",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B18",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B19",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B20",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B21",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B22",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B23",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B24",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B25",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B26",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B27",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B28",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B29",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B30",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B31",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B32",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B33",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B34",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B35",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B36",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B37",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B38",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B39",
+      "tier": "approved",
+      "matched": false
+    },
+    {
+      "id": "B40",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B41",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B42",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B43",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B44",
+      "tier": "approved",
+      "matched": true
+    },
+    {
+      "id": "B45",
+      "tier": "boundary",
+      "matched": false
+    },
+    {
+      "id": "B46",
+      "tier": "boundary",
+      "matched": true
+    },
+    {
+      "id": "B47",
+      "tier": "boundary",
+      "matched": false
+    },
+    {
+      "id": "B48",
+      "tier": "boundary",
+      "matched": false
+    },
+    {
+      "id": "B49",
+      "tier": "boundary",
+      "matched": false
+    },
+    {
+      "id": "B50",
+      "tier": "boundary",
+      "matched": false
+    },
+    {
+      "id": "B51",
+      "tier": "boundary",
+      "matched": true
+    },
+    {
+      "id": "B52",
+      "tier": "approved",
+      "matched": false
+    }
+  ],
+  "followup_observations_author_reproduced": 15
+}

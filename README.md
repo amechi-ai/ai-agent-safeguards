@@ -1,5 +1,13 @@
 # AI Agent Safeguards
 
+## Current research release — v0.3.1 (28 December 2026)
+
+The project owner has authorised publication of the [qualified v0.3.1 research release](releases/research-v0.3.1/README.md). Start with the [logical and mathematical standard](releases/research-v0.3.1/ASLMS.md), [verification and limitations](releases/research-v0.3.1/VERIFICATION.md), [source acknowledgements](releases/research-v0.3.1/ACKNOWLEDGEMENTS.md) and [frozen Implementation Test Kit](releases/research-v0.3.1/AI_Safeguards_Implementation_Test_Kit_v0.3.1.zip).
+
+Independent AI-assisted execution matched 37/37 synthetic scenario probes (1,680 assertions); of 52 additional independently devised probes, 45 matched and seven differences are disclosed. Full-service evaluation was not run. This is a qualified research release, not operational approval or security certification. The release directory retains the exact reviewed preparation package, including its historical pre-publication labels; this notice records the subsequent publication approval. The original licensing position is unchanged.
+
+The material below documents the earlier v0.4-era research and its historical evidence status; those earlier results are preserved, not retroactively upgraded.
+
 **Agent Authority and Collaboration Safeguards: a behavioural protocol, technical safeguard requirements and a Python reference model for governing AI agents.**
 
 What should happen when an AI agent receives an instruction that exceeds its authority? This experimental, research-stage initiative works through how governance principles on agent authority and collaboration can be translated into technically enforceable controls. It contains nine behavioural clauses, 12 technical requirements with a threat model, 37 proposed implementation scenarios, a Python reference model with 11 in-process tests, and an independent AI-assisted review of an earlier revision.
