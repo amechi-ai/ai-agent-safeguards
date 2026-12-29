@@ -1,0 +1,4 @@
+# Proposed GitHub release: research-v0.3.1
+This additive qualified research release updates the experimental AI Agent Safeguards with the v0.5.1 design, logical and mathematical evidence standard and standalone frozen Implementation Test Kit v0.3.1. Local synthetic tests and independently executed core probes are recorded alongside independent reviewer differences and remaining limitations. Operational adoption is not approved. See README, VERIFICATION, ADOPTION, ACKNOWLEDGEMENTS and LICENSING.
+
+Proposed repository path: releases/research-v0.3.1/. Preserve existing main history, historical v0.4 documents and their validation statuses. Add a link from the repository README only after explicit release approval; no overwrite or new licensing terms. Proposed tag: research-v0.3.1 (verify availability first). No CI workflow added or run against the live repository. Only the reviewed public package may be uploaded.
